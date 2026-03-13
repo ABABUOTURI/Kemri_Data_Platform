@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+:root {
+  /* KEMRI brand palette */
+  --kemri-primary: #06abdd;
+  --kemri-red: #e04332;
+  --kemri-maroon: #611d16;
+  --kemri-black: #030102;
+  --kemri-light: #ee9a91;
+
+  /* Base UI colors */
+  --background: #f8fafc;
+  --foreground: var(--kemri-black);
+}
+
+@theme inline {
+  /* semantic colors used by Tailwind v4 utilities like bg-primary, bg-card, etc. */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-primary: var(--kemri-primary);
+  --color-primary-foreground: #ffffff;
+
+  --color-secondary: #ffffff;
+  --color-secondary-foreground: var(--kemri-black);
+
+  --color-destructive: var(--kemri-red);
+  --color-destructive-foreground: #ffffff;
+
+  --color-accent: var(--kemri-maroon);
+  --color-accent-foreground: #ffffff;
+
+  --color-muted: #e5e7eb;
+  --color-muted-foreground: #4b5563;
+
+  --color-border: #e5e7eb;
+
+  --color-card: #ffffff;
+  --color-card-foreground: var(--kemri-black);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+
+  /* brand utility colors (bg-kemri-primary, etc.) */
+  --color-kemri-primary: var(--kemri-primary);
+  --color-kemri-red: var(--kemri-red);
+  --color-kemri-maroon: var(--kemri-maroon);
+  --color-kemri-black: var(--kemri-black);
+  --color-kemri-light: var(--kemri-light);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
