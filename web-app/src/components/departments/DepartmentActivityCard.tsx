@@ -23,7 +23,9 @@ export function DepartmentActivityCard({ departments }: DepartmentActivityCardPr
         </div>
       </div>
       <div
-        className={`space-y-3 ${isScrollable ? 'max-h-64 overflow-y-auto pr-2' : ''}`}
+        className={`space-y-3 ${
+          isScrollable ? 'max-h-64 overflow-y-auto pr-2 no-scrollbar' : ''
+        }`}
       >
         {departments.map((dept) => (
           <div key={dept.name} className="grid grid-cols-[1fr_2fr_auto] items-center gap-3">

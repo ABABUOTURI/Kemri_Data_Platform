@@ -28,7 +28,7 @@ const navItems: NavItem[] = [
   { label: 'Departments', href: '/admin/departments', icon: Building2 },
   { label: 'Roles', href: '/admin/roles', icon: ShieldCheck },
   { label: 'Survey Monitoring', href: '/admin/surveys', icon: ClipboardList },
-  { label: 'Activity Logs', href: '/admin/activity', icon: FileText },
+  { label: 'Activity Logs', href: '/admin/activity-logs', icon: FileText },
   { label: 'Settings', href: '/admin/settings', icon: Settings },
 ]
 

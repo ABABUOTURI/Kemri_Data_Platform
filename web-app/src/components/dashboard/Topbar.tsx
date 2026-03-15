@@ -31,6 +31,8 @@ export function Topbar({ userName, notifications, notificationsList = [], onMenu
   const initials = getInitials(userName)
   const [open, setOpen] = React.useState(false)
   const panelRef = React.useRef<HTMLDivElement | null>(null)
+  const [profileOpen, setProfileOpen] = React.useState(false)
+  const profileRef = React.useRef<HTMLDivElement | null>(null)
 
   React.useEffect(() => {
     if (!open) return
@@ -42,6 +44,17 @@ export function Topbar({ userName, notifications, notificationsList = [], onMenu
     document.addEventListener('mousedown', handleClick)
     return () => document.removeEventListener('mousedown', handleClick)
   }, [open])
+
+  React.useEffect(() => {
+    if (!profileOpen) return
+    const handleClick = (event: MouseEvent) => {
+      if (profileRef.current && !profileRef.current.contains(event.target as Node)) {
+        setProfileOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handleClick)
+    return () => document.removeEventListener('mousedown', handleClick)
+  }, [profileOpen])
 
   return (
     <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200 bg-white/85 px-3 py-2 backdrop-blur sm:px-6 sm:py-4">
@@ -55,7 +68,7 @@ export function Topbar({ userName, notifications, notificationsList = [], onMenu
           <Menu className="h-5 w-5" />
         </button>
         <div>
-          <p className="text-xs font-semibold text-slate-500 sm:text-sm sm:font-medium">
+          <p className="text-sm font-semibold text-slate-600 sm:text-base lg:text-lg lg:font-bold">
             {greeting}, {userName}
           </p>
         </div>
@@ -101,12 +114,44 @@ export function Topbar({ userName, notifications, notificationsList = [], onMenu
             </div>
           )}
         </div>
-        <Link
-          href="/admin/profile"
-          className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-xs font-semibold text-white sm:h-10 sm:w-10 sm:text-sm"
-        >
-          {initials}
-        </Link>
+        <div ref={profileRef} className="relative">
+          <button
+            type="button"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-xs font-semibold text-white sm:h-10 sm:w-10 sm:text-sm"
+            aria-label="Open profile menu"
+            onClick={() => setProfileOpen((prev) => !prev)}
+          >
+            {initials}
+          </button>
+          {profileOpen && (
+            <div className="absolute right-0 mt-3 w-48 rounded-2xl border border-slate-200 bg-white p-2 text-sm shadow-lg">
+              <Link
+                href="/admin/profile"
+                className="block rounded-lg px-3 py-2 text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
+                onClick={() => setProfileOpen(false)}
+              >
+                Profile
+              </Link>
+              <Link
+                href="/admin/settings"
+                className="block rounded-lg px-3 py-2 text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
+                onClick={() => setProfileOpen(false)}
+              >
+                Settings
+              </Link>
+              <button
+                type="button"
+                className="w-full rounded-lg px-3 py-2 text-left text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
+                onClick={() => {
+                  setProfileOpen(false)
+                  window.alert('Logged out successfully.')
+                }}
+              >
+                Logout
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </header>
   )

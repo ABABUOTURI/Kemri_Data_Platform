@@ -14,6 +14,7 @@ type DataTableProps<TData> = {
   className?: string
   containerClassName?: string
   hideContainer?: boolean
+  rowClassName?: string
 }
 
 export function DataTable<TData>({
@@ -22,6 +23,7 @@ export function DataTable<TData>({
   className = '',
   containerClassName = '',
   hideContainer = false,
+  rowClassName = '',
 }: DataTableProps<TData>) {
   const table = useReactTable({
     data,
@@ -46,7 +48,7 @@ export function DataTable<TData>({
       </thead>
       <tbody>
         {table.getRowModel().rows.map((row) => (
-          <tr key={row.id} className="border-t">
+          <tr key={row.id} className={`border-t ${rowClassName}`}>
             {row.getVisibleCells().map((cell) => (
               <td key={cell.id} className="px-3 py-2">
                 {flexRender(cell.column.columnDef.cell, cell.getContext())}
