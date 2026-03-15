@@ -1,12 +1,13 @@
 'use client'
 
+import * as React from 'react'
 import Link from 'next/link'
 import { Bell, Menu } from 'lucide-react'
 
 type TopbarProps = {
   userName: string
-  pageTitle: string
   notifications: number
+  notificationsList?: { title: string; time: string }[]
   onMenuClick: () => void
 }
 
@@ -25,12 +26,25 @@ const getInitials = (name: string) =>
     .map((part) => part[0]?.toUpperCase())
     .join('')
 
-export function Topbar({ userName, pageTitle, notifications, onMenuClick }: TopbarProps) {
+export function Topbar({ userName, notifications, notificationsList = [], onMenuClick }: TopbarProps) {
   const greeting = getGreeting()
   const initials = getInitials(userName)
+  const [open, setOpen] = React.useState(false)
+  const panelRef = React.useRef<HTMLDivElement | null>(null)
+
+  React.useEffect(() => {
+    if (!open) return
+    const handleClick = (event: MouseEvent) => {
+      if (panelRef.current && !panelRef.current.contains(event.target as Node)) {
+        setOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handleClick)
+    return () => document.removeEventListener('mousedown', handleClick)
+  }, [open])
 
   return (
-    <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200 bg-white/85 px-6 py-4 backdrop-blur">
+    <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200 bg-white/85 px-3 py-2 backdrop-blur sm:px-6 sm:py-4">
       <div className="flex items-center gap-3">
         <button
           type="button"
@@ -41,28 +55,55 @@ export function Topbar({ userName, pageTitle, notifications, onMenuClick }: Topb
           <Menu className="h-5 w-5" />
         </button>
         <div>
-          <p className="text-sm font-medium text-slate-500">
+          <p className="text-xs font-semibold text-slate-500 sm:text-sm sm:font-medium">
             {greeting}, {userName}
           </p>
-          <h1 className="text-2xl font-semibold text-slate-900">{pageTitle}</h1>
         </div>
       </div>
-      <div className="flex items-center gap-4">
-        <button
-          type="button"
-          className="relative rounded-xl border border-slate-200 bg-white p-2 text-slate-600"
-          aria-label="Notifications"
-        >
-          <Bell className="h-5 w-5" />
-          {notifications > 0 && (
-            <span className="absolute -right-1 -top-1 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-white">
-              {notifications}
-            </span>
+      <div className="flex items-center gap-3 sm:gap-4">
+        <div ref={panelRef} className="relative">
+          <button
+            type="button"
+            className="relative rounded-xl border border-slate-200 bg-white p-2 text-slate-600"
+            aria-label="Notifications"
+            onClick={() => setOpen((prev) => !prev)}
+          >
+            <Bell className="h-4 w-4 sm:h-5 sm:w-5" />
+            {notifications > 0 && (
+              <span className="absolute -right-1 -top-1 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-white">
+                {notifications}
+              </span>
+            )}
+          </button>
+          {open && (
+            <div className="absolute right-0 mt-3 w-72 rounded-2xl border border-slate-200 bg-white p-4 text-sm shadow-lg">
+              <div className="flex items-center justify-between">
+                <p className="text-sm font-semibold text-slate-900">Notifications</p>
+                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-500">
+                  {notifications} new
+                </span>
+              </div>
+              <div className="mt-3 space-y-2">
+                {notificationsList.length === 0 ? (
+                  <p className="text-sm text-slate-500">No notifications available.</p>
+                ) : (
+                  notificationsList.map((item, index) => (
+                    <div
+                      key={`${item.title}-${index}`}
+                      className="rounded-xl border border-slate-200 p-3"
+                    >
+                      <p className="text-sm font-medium text-slate-900">{item.title}</p>
+                      <p className="text-xs text-slate-500">{item.time}</p>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
           )}
-        </button>
+        </div>
         <Link
           href="/admin/profile"
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-sm font-semibold text-white"
+          className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-xs font-semibold text-white sm:h-10 sm:w-10 sm:text-sm"
         >
           {initials}
         </Link>

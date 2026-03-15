@@ -16,24 +16,24 @@ const activities = [
 
 export function SystemAlertsCard() {
   return (
-    <div className="grid gap-5 rounded-2xl border border-slate-200/80 bg-white/90 p-5 shadow-md ring-1 ring-slate-200/40 backdrop-blur lg:grid-cols-[1.2fr_1fr]">
+    <div className="grid w-full min-w-0 gap-4 rounded-2xl border border-slate-200/80 bg-white/90 p-4 shadow-md ring-1 ring-slate-200/40 backdrop-blur sm:p-5 lg:grid-cols-[1.2fr_1fr]">
       <div className="space-y-5">
         <div>
-          <h2 className="text-lg font-semibold text-slate-900">System Alerts</h2>
-          <p className="text-sm text-slate-500">Latest platform signals that need attention.</p>
+          <h2 className="text-base font-semibold text-slate-900 sm:text-lg">System Alerts</h2>
+          <p className="text-xs text-slate-500 sm:text-sm">Latest platform signals that need attention.</p>
         </div>
         <div className="relative">
-          <div className="max-h-40 space-y-3 overflow-y-auto pr-2 no-scrollbar">
+          <div className="max-h-36 space-y-3 overflow-y-auto pr-2 no-scrollbar sm:max-h-40">
             {alerts.map((alert) => (
               <div
                 key={alert.title}
-                className="rounded-xl border border-slate-200/70 bg-white/80 p-3 text-sm text-slate-700 shadow-sm backdrop-blur"
+                className="rounded-xl border border-slate-200/70 bg-white/80 p-3 text-xs text-slate-700 shadow-sm backdrop-blur sm:text-sm"
               >
                 <div className="flex items-center justify-between font-medium">
                   <span>{alert.title}</span>
-                  <span className="text-xs text-slate-400">{alert.level}</span>
+                  <span className="text-[10px] text-slate-400 sm:text-xs">{alert.level}</span>
                 </div>
-                <p className="mt-1 text-xs text-slate-400">{alert.time}</p>
+                <p className="mt-1 text-[10px] text-slate-400 sm:text-xs">{alert.time}</p>
               </div>
             ))}
           </div>
@@ -43,11 +43,11 @@ export function SystemAlertsCard() {
         </div>
         <div className="relative border-t border-slate-100 pt-3">
           <h3 className="text-sm font-semibold text-slate-900">Recent Activities</h3>
-          <div className="mt-2 max-h-20 space-y-2 overflow-y-auto pr-2 text-sm text-slate-600 no-scrollbar">
+          <div className="mt-2 max-h-20 space-y-2 overflow-y-auto pr-2 text-xs text-slate-600 no-scrollbar sm:text-sm">
             {activities.map((activity) => (
               <div key={activity.title}>
                 <p className="font-medium">{activity.title}</p>
-                <p className="text-xs text-slate-400">{activity.time}</p>
+                <p className="text-[10px] text-slate-400 sm:text-xs">{activity.time}</p>
               </div>
             ))}
           </div>
@@ -56,10 +56,10 @@ export function SystemAlertsCard() {
           </div>
         </div>
       </div>
-      <div className="rounded-2xl border border-slate-200/70 bg-white/85 p-4 shadow-sm backdrop-blur">
+      <div className="rounded-2xl border border-slate-200/70 bg-white/85 p-3 shadow-sm backdrop-blur sm:p-4">
         <div className="mb-3">
-          <h2 className="text-lg font-semibold text-slate-900">Survey Statistics</h2>
-          <p className="text-sm text-slate-500">Distribution of current survey states.</p>
+          <h2 className="text-base font-semibold text-slate-900 sm:text-lg">Survey Statistics</h2>
+          <p className="text-xs text-slate-500 sm:text-sm">Distribution of current survey states.</p>
         </div>
         <SurveyRadialChart />
         <div className="mt-4 space-y-2 text-sm text-slate-600">

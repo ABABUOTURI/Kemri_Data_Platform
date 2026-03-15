@@ -31,7 +31,7 @@ export function RadialSummaryChart({
   linkHref,
 }: RadialSummaryChartProps) {
   const chart = (
-    <div className="w-full cursor-pointer" style={{ height }}>
+    <div className="w-full min-w-0 cursor-pointer" style={{ height }}>
       <ResponsiveContainer width="100%" height="100%">
         <RadialBarChart
           data={data}
@@ -49,8 +49,12 @@ export function RadialSummaryChart({
           <Legend
             verticalAlign="bottom"
             iconType="circle"
-            wrapperStyle={{ fontSize: 12 }}
-            formatter={(value: string) => <span className="text-slate-500">{value}</span>}
+            wrapperStyle={{ fontSize: 11, maxWidth: '100%' }}
+            formatter={(value: string) => (
+              <span className="text-slate-500" style={{ whiteSpace: 'normal' }}>
+                {value}
+              </span>
+            )}
           />
           <text x="50%" y="45%" textAnchor="middle" fill="#64748b" fontSize="12">
             {totalLabel}
@@ -80,7 +84,7 @@ export function SurveyRadialChart() {
       totalLabel="Total"
       totalValue="15,000"
       data={defaultSurveyData}
-      height={190}
+      height={170}
       linkHref="/admin/surveys"
     />
   )
