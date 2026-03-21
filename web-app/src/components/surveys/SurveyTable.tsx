@@ -15,6 +15,7 @@ type SurveyTableProps = {
   onPrevPage: () => void
   onNextPage: () => void
   onPreview: (survey: SurveyRecord) => void
+  showDepartment?: boolean
 }
 
 export function SurveyTable({
@@ -25,13 +26,14 @@ export function SurveyTable({
   onPrevPage,
   onNextPage,
   onPreview,
+  showDepartment = true,
 }: SurveyTableProps) {
   const columns: ColumnDef<SurveyRecord>[] = [
     {
       header: 'No',
       cell: ({ row }) => <span className="text-slate-600">{row.index + 1}</span>,
     },
-    { accessorKey: 'department', header: 'Department' },
+    ...(showDepartment ? [{ accessorKey: 'department', header: 'Department' } as ColumnDef<SurveyRecord>] : []),
     { accessorKey: 'supervisor', header: 'Supervisor' },
     {
       accessorKey: 'status',
