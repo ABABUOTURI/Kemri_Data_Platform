@@ -2,7 +2,7 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import {
   BarChart3,
   Database,
@@ -14,9 +14,11 @@ import {
   Wand2,
   LogOut,
 } from 'lucide-react'
+import { clearSession } from '@/lib/auth/session'
+import { supabaseClient } from '@/lib/supabase/client'
 
 const navItems = [
-  { label: 'Dashboard', href: '/data-analyst', icon: LayoutDashboard },
+  { label: 'Dashboard', href: '/data-analyst/dashboard', icon: LayoutDashboard },
   { label: 'Data Explorer', href: '/data-analyst/explorer', icon: Database },
   { label: 'Data Cleaning', href: '/data-analyst/cleaning', icon: Brush },
   { label: 'Visualization', href: '/data-analyst/visualization', icon: BarChart3 },
@@ -27,6 +29,17 @@ const navItems = [
 
 export function DataAnalystSidebar() {
   const pathname = usePathname()
+  const router = useRouter()
+
+  async function handleLogout() {
+    try {
+      await supabaseClient?.auth.signOut()
+    } finally {
+      clearSession()
+      router.replace('/auth/login')
+      router.refresh()
+    }
+  }
 
   return (
     <aside className="fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col border-r border-slate-200 bg-slate-100/95 shadow-sm">
@@ -71,6 +84,7 @@ export function DataAnalystSidebar() {
         <div className="rounded-2xl bg-white/80 p-4 shadow-sm backdrop-blur">
           <button
             type="button"
+            onClick={handleLogout}
             className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-slate-300"
           >
             <span className="flex items-center gap-2">

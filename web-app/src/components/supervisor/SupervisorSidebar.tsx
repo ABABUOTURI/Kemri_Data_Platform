@@ -2,7 +2,7 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import type { ComponentType } from 'react'
 import {
   Activity,
@@ -14,6 +14,8 @@ import {
   Users,
   X,
 } from 'lucide-react'
+import { clearSession } from '@/lib/auth/session'
+import { supabaseClient } from '@/lib/supabase/client'
 
 type NavItem = {
   label: string
@@ -38,6 +40,18 @@ type SupervisorSidebarProps = {
 
 export function SupervisorSidebar({ isOpen, onClose }: SupervisorSidebarProps) {
   const pathname = usePathname()
+  const router = useRouter()
+
+  async function handleLogout() {
+    try {
+      await supabaseClient?.auth.signOut()
+    } finally {
+      clearSession()
+      onClose()
+      router.replace('/auth/login')
+      router.refresh()
+    }
+  }
 
   return (
     <aside
@@ -107,6 +121,7 @@ export function SupervisorSidebar({ isOpen, onClose }: SupervisorSidebarProps) {
         <div className="rounded-2xl bg-white/80 p-4 shadow-sm backdrop-blur">
           <button
             type="button"
+            onClick={handleLogout}
             className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-slate-300"
           >
             <span className="flex items-center gap-2">

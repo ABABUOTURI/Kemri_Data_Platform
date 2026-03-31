@@ -2,7 +2,10 @@
 
 import * as React from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { Bell } from 'lucide-react'
+import { clearSession } from '@/lib/auth/session'
+import { supabaseClient } from '@/lib/supabase/client'
 
 type DataAnalystTopbarProps = {
   name: string
@@ -22,6 +25,7 @@ export function DataAnalystTopbar({
   notifications,
   notificationsList = [],
 }: DataAnalystTopbarProps) {
+  const router = useRouter()
   const greeting = getGreeting(new Date())
   const initials = name
     .split(' ')
@@ -33,6 +37,17 @@ export function DataAnalystTopbar({
   const panelRef = React.useRef<HTMLDivElement | null>(null)
   const [profileOpen, setProfileOpen] = React.useState(false)
   const profileRef = React.useRef<HTMLDivElement | null>(null)
+
+  async function handleLogout() {
+    try {
+      await supabaseClient?.auth.signOut()
+    } finally {
+      clearSession()
+      setProfileOpen(false)
+      router.replace('/auth/login')
+      router.refresh()
+    }
+  }
 
   React.useEffect(() => {
     if (!open) return
@@ -131,10 +146,7 @@ export function DataAnalystTopbar({
               <button
                 type="button"
                 className="w-full rounded-lg px-3 py-2 text-left text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
-                onClick={() => {
-                  setProfileOpen(false)
-                  window.alert('Logged out successfully.')
-                }}
+                onClick={handleLogout}
               >
                 Logout
               </button>
