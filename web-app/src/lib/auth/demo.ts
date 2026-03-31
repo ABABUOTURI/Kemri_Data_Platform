@@ -26,6 +26,12 @@ export const DEMO_USERS: DemoUser[] = [
     password: 'Kemri@123',
     displayName: 'Data Analyst User',
   },
+  {
+    role: 'field_staff',
+    workId: 'FS001',
+    password: 'Kemri@123',
+    displayName: 'Field Staff User',
+  },
 ]
 
 export function findDemoUserByWorkId(workIdRaw: string): DemoUser | null {
@@ -33,4 +39,3 @@ export function findDemoUserByWorkId(workIdRaw: string): DemoUser | null {
   if (!workId) return null
   return DEMO_USERS.find((u) => u.workId.toUpperCase() === workId) ?? null
 }
-

@@ -16,7 +16,7 @@ const columns: ColumnDef<UserRow>[] = [
 ]
 
 const data: UserRow[] = [
-  { name: 'Admin User', email: 'admin@kemri.go.ke', role: 'admin', department: 'Malaria' },
+  { name: 'Admin User', email: 'admin@gmail.com', role: 'admin', department: 'Malaria' },
 ]
 
 export default function UsersPage() {
@@ -27,4 +27,5 @@ export default function UsersPage() {
     </div>
   )
 }
+
 

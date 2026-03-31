@@ -12,6 +12,7 @@ import {
 import { AssignDepartmentModal } from '@/components/survey-assignments/AssignDepartmentModal'
 import { AssignStaffModal } from '@/components/survey-assignments/AssignStaffModal'
 import { DeleteAssignmentModal } from '@/components/survey-assignments/DeleteAssignmentModal'
+import { emitAlert } from '@/lib/alerts'
 
 const departments = ['Influenza']
 const surveys = [
@@ -194,6 +195,7 @@ export default function SurveyAssignmentsPage() {
       return [assignment, ...prev]
     })
     setToast('Assignment saved successfully.')
+    emitAlert({ type: 'success', title: 'Assignment saved', message: 'Survey assignment updated.' })
     setEditingAssignment(null)
     setDepartmentModalOpen(false)
     setStaffModalOpen(false)
@@ -204,6 +206,7 @@ export default function SurveyAssignmentsPage() {
     setAssignments((prev) => prev.filter((item) => item.id !== assignment.id))
     setDeleteTarget(null)
     setToast('Assignment deleted.')
+    emitAlert({ type: 'info', title: 'Assignment deleted', message: 'The assignment was removed.' })
     setTimeout(() => setToast(''), 3000)
   }
 

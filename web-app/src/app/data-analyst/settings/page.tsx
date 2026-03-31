@@ -11,6 +11,7 @@ import { AISettings } from '@/components/data-analyst/settings/AISettings'
 import { IntegrationSettings } from '@/components/data-analyst/settings/IntegrationSettings'
 import { SecuritySettings } from '@/components/data-analyst/settings/SecuritySettings'
 import { SystemSettings } from '@/components/data-analyst/settings/SystemSettings'
+import { emitAlert } from '@/lib/alerts'
 
 const sections = [
   { id: 'profile', label: 'Profile' },
@@ -28,7 +29,7 @@ export default function DataAnalystSettingsPage() {
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
 
-  const [profile, setProfile] = useState({ name: 'Analyst Jane', email: 'analyst@kemri.org', role: 'Data Analyst' })
+  const [profile, setProfile] = useState({ name: 'Analyst Jane', email: 'analyst@gmail.com', role: 'Data Analyst' })
   const [notifications, setNotifications] = useState({
     emailEnabled: true,
     frequency: 'Daily',
@@ -70,16 +71,24 @@ export default function DataAnalystSettingsPage() {
   const handleSave = () => {
     if (!profile.email.includes('@')) {
       setMessage('Please enter a valid email.')
+      emitAlert({ type: 'error', title: 'Invalid email', message: 'Use a valid email format.' })
       return
     }
     if (passwords.next && passwords.next !== passwords.confirm) {
       setMessage('Passwords do not match.')
+      emitAlert({ type: 'error', title: 'Password mismatch', message: 'Check your new password.' })
       return
     }
     setSaving(true)
     setTimeout(() => {
       setSaving(false)
       setMessage('Settings saved successfully.')
+      emitAlert({
+        type: 'success',
+        variant: 'expanded',
+        title: 'Settings saved',
+        message: 'Your preferences have been updated.',
+      })
       setTimeout(() => setMessage(''), 2500)
     }, 800)
   }
@@ -189,3 +198,4 @@ export default function DataAnalystSettingsPage() {
     </div>
   )
 }
+

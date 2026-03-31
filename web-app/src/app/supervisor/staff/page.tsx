@@ -9,6 +9,7 @@ import { NotificationDialog } from '@/components/staff/NotificationDialog'
 import { BroadcastDialog } from '@/components/staff/BroadcastDialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { emitAlert } from '@/lib/alerts'
 
 const mockStaff: FieldStaff[] = [
   {
@@ -175,12 +176,22 @@ export default function SupervisorStaffPage() {
 
   const handleNotify = (message: string) => {
     setToast(`Notification sent to ${selectedStaff?.name ?? 'staff'}.`)
+    emitAlert({
+      type: 'success',
+      title: 'Notification sent',
+      message: `Message delivered to ${selectedStaff?.name ?? 'staff'}.`,
+    })
     setNotifyOpen(false)
     setTimeout(() => setToast(''), 2500)
   }
 
   const handleBroadcast = (message: string) => {
     setToast(`Broadcast sent to ${currentUserDepartment} team.`)
+    emitAlert({
+      type: 'success',
+      title: 'Broadcast sent',
+      message: `${currentUserDepartment} team notified.`,
+    })
     setBroadcastOpen(false)
     setTimeout(() => setToast(''), 2500)
   }
@@ -273,7 +284,17 @@ export default function SupervisorStaffPage() {
               </select>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <Button variant="outline" onClick={() => setToast('Export started.')}>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setToast('Export started.')
+                  emitAlert({
+                    type: 'info',
+                    title: 'Export started',
+                    message: 'Preparing staff data for download.',
+                  })
+                }}
+              >
                 Export Staff Data
               </Button>
               <Button onClick={() => setBroadcastOpen(true)}>Send Broadcast Notification</Button>
@@ -297,6 +318,11 @@ export default function SupervisorStaffPage() {
             }}
             onView={(member) => {
               setToast(`Viewing ${member.name} profile soon.`)
+              emitAlert({
+                type: 'info',
+                title: 'Profile access',
+                message: `Opening ${member.name} details.`,
+              })
               setTimeout(() => setToast(''), 2500)
             }}
             onPrevPage={() => setPage((prev) => Math.max(1, prev - 1))}

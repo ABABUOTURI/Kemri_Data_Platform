@@ -6,6 +6,7 @@ import { ChartSelector, type ChartType } from '@/components/data-analyst/visuali
 import { ChartCanvas } from '@/components/data-analyst/visualization-builder/ChartCanvas'
 import { ConfigPanel } from '@/components/data-analyst/visualization-builder/ConfigPanel'
 import { SavedVisualizations } from '@/components/data-analyst/visualization-builder/SavedVisualizations'
+import { emitAlert } from '@/lib/alerts'
 
 const dataset = [
   { department: 'Influenza', survey: 'Influenza Sentinel', location: 'Nairobi', date: '2026-03-01', responses: 32, score: 4.1 },
@@ -72,6 +73,12 @@ export default function VisualizationBuilderPage() {
         filters,
       },
     ])
+    emitAlert({
+      type: 'success',
+      variant: 'expanded',
+      title: 'Visualization saved',
+      message: `${config.title || 'Untitled chart'} has been saved.`,
+    })
   }
 
   return (
@@ -151,7 +158,14 @@ export default function VisualizationBuilderPage() {
         <SavedVisualizations
           items={saved}
           onEdit={(id) => console.log('Edit', id)}
-          onDelete={(id) => setSaved((prev) => prev.filter((item) => item.id !== id))}
+          onDelete={(id) => {
+            setSaved((prev) => prev.filter((item) => item.id !== id))
+            emitAlert({
+              type: 'info',
+              title: 'Visualization removed',
+              message: 'The visualization has been deleted.',
+            })
+          }}
         />
       </div>
     </div>

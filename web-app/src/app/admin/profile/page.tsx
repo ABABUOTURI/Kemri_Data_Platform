@@ -55,7 +55,7 @@ export default function AdminProfilePage() {
                 <input
                   type="email"
                   className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
-                  defaultValue="john.doe@kemri.go.ke"
+                  defaultValue="john.doe@gmail.com"
                 />
               </label>
               <label className="space-y-2 text-sm text-slate-600">
@@ -90,3 +90,4 @@ export default function AdminProfilePage() {
     </div>
   )
 }
+

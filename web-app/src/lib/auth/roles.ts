@@ -1,4 +1,4 @@
-export type UserRole = 'admin' | 'supervisor' | 'data-analyst'
+export type UserRole = 'admin' | 'supervisor' | 'data-analyst' | 'field_staff'
 
 export function roleHomePath(role: UserRole): string {
   switch (role) {
@@ -8,6 +8,7 @@ export function roleHomePath(role: UserRole): string {
       return '/supervisor/dashboard'
     case 'data-analyst':
       return '/data-analyst/dashboard'
+    case 'field_staff':
+      return '/field-staff/dashboard'
   }
 }
-

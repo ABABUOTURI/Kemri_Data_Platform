@@ -10,6 +10,7 @@ import { ReviewPanel } from '@/components/response-details/ReviewPanel'
 import { AnalyticsPanel } from '@/components/response-details/AnalyticsPanel'
 import { MapView } from '@/components/response-details/MapView'
 import { useResponseDetailsStore } from '@/store/useResponseDetailsStore'
+import { emitAlert } from '@/lib/alerts'
 
 export default function ResponseDetailsPage() {
   const params = useParams()
@@ -34,6 +35,7 @@ export default function ResponseDetailsPage() {
   useEffect(() => {
     const unsubscribe = subscribeToUpdates(responseId, () => {
       setToast('Response updated')
+      emitAlert({ type: 'info', title: 'Response updated', message: 'New updates received.' })
       setTimeout(() => setToast(''), 2500)
     })
     return unsubscribe

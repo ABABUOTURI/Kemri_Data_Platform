@@ -10,6 +10,7 @@ import { CreateSurveyModal, type CreateSurveyPayload } from '@/components/survey
 import { QuestionBuilder, type SurveyQuestion } from '@/components/survey-builder/QuestionBuilder'
 import { SurveyPreviewModal } from '@/components/survey-builder/SurveyPreviewModal'
 import { Button } from '@/components/ui/button'
+import { emitAlert } from '@/lib/alerts'
 
 const supervisorDepartment = 'Influenza'
 
@@ -211,6 +212,12 @@ export default function SupervisorSurveyBuilderPage() {
       )
     )
     setEditOpen(false)
+    emitAlert({
+      type: 'success',
+      variant: 'expanded',
+      title: 'Survey updated',
+      message: `${payload.title} has been updated.`,
+    })
   }
 
   const handleSaveQuestions = (updated: SurveyQuestion[]) => {
@@ -222,11 +229,21 @@ export default function SupervisorSurveyBuilderPage() {
       )
     )
     setBuilderOpen(false)
+    emitAlert({
+      type: 'success',
+      title: 'Questions saved',
+      message: `Updated ${updated.length} questions.`,
+    })
   }
 
   const handleDeleteSurvey = (survey: SurveyRecord) => {
     if (!window.confirm('Are you sure you want to delete this survey?')) return
     setSurveys((prev) => prev.filter((item) => item.id !== survey.id))
+    emitAlert({
+      type: 'warning',
+      title: 'Survey deleted',
+      message: `${survey.title} was removed.`,
+    })
   }
 
   return (
@@ -329,7 +346,7 @@ export default function SupervisorSurveyBuilderPage() {
               }}
               onDelete={handleDeleteSurvey}
               onPreview={(survey) => setPreviewSurvey(survey)}
-              onTogglePublish={(survey) =>
+              onTogglePublish={(survey) => {
                 setSurveys((prev) =>
                   prev.map((item) =>
                     item.id === survey.id
@@ -340,7 +357,15 @@ export default function SupervisorSurveyBuilderPage() {
                       : item
                   )
                 )
-              }
+                emitAlert({
+                  type: survey.status === 'published' ? 'warning' : 'success',
+                  title:
+                    survey.status === 'published' ? 'Survey unpublished' : 'Survey published',
+                  message: `${survey.title} is now ${
+                    survey.status === 'published' ? 'a draft' : 'published'
+                  }.`,
+                })
+              }}
               onPrevPage={() => setPage((prev) => Math.max(1, prev - 1))}
               onNextPage={() => setPage((prev) => Math.min(totalPages, prev + 1))}
             />

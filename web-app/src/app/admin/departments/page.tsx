@@ -20,6 +20,7 @@ import {
   type CreateDepartmentPayload,
 } from '@/components/departments/CreateDepartmentModal'
 import { Filter, Plus, Search } from 'lucide-react'
+import { emitAlert } from '@/lib/alerts'
 
 const initialDepartments: DepartmentRecord[] = [
   {
@@ -122,6 +123,12 @@ export default function AdminDepartmentsPage() {
 
     setDepartments((prev) => [newDepartment, ...prev])
     setNotification('Department created successfully.')
+    emitAlert({
+      type: 'success',
+      variant: 'expanded',
+      title: 'Department created',
+      message: `${payload.name} has been added.`,
+    })
 
     try {
       if (supabaseClient) {
@@ -143,6 +150,11 @@ export default function AdminDepartmentsPage() {
       prev.map((item) => (item.id === department.id ? { ...item, status } : item))
     )
     setNotification(`Department ${status === 'Active' ? 'activated' : 'deactivated'}.`)
+    emitAlert({
+      type: status === 'Active' ? 'success' : 'warning',
+      title: `Department ${status === 'Active' ? 'activated' : 'deactivated'}`,
+      message: `${department.name} is now ${status.toLowerCase()}.`,
+    })
   }
 
   const handleAssignSupervisor = (department: DepartmentRecord) => {
@@ -162,6 +174,11 @@ export default function AdminDepartmentsPage() {
     )
     setActionModal(null)
     setNotification('Supervisor updated successfully.')
+    emitAlert({
+      type: 'success',
+      title: 'Supervisor updated',
+      message: `${supervisor} assigned to ${actionModal.department.name}.`,
+    })
   }
 
   return (
@@ -322,6 +339,11 @@ export default function AdminDepartmentsPage() {
                     )
                   )
                   setNotification('Department details updated.')
+                  emitAlert({
+                    type: 'success',
+                    title: 'Department updated',
+                    message: `${actionModal.department.name} details updated.`,
+                  })
                   setActionModal(null)
                   return
                 }

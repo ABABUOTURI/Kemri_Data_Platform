@@ -11,12 +11,13 @@ import {
   type SettingsData,
 } from '@/components/settings/SettingsContent'
 import { SettingsSidebar, type SettingsSection } from '@/components/settings/SettingsSidebar'
+import { emitAlert } from '@/lib/alerts'
 
 const initialSettings: SettingsData = {
   platformName: 'KEMRI Data Collection Platform',
   organizationName: 'KEMRI Research Institute',
   address: 'Nairobi, Kenya',
-  contactEmail: 'support@kemri.go.ke',
+  contactEmail: 'support@gmail.com',
   logoUrl: '',
   primaryColor: '#06abdd',
   timezone: 'Africa/Nairobi',
@@ -73,6 +74,12 @@ export default function AdminSettingsPage() {
   const handleSave = () => {
     setSavedSettings(settingsData)
     setSuccessMessage('Settings saved successfully.')
+    emitAlert({
+      type: 'success',
+      variant: 'expanded',
+      title: 'Settings saved',
+      message: 'System settings have been updated.',
+    })
     setTimeout(() => setSuccessMessage(''), 2500)
   }
 
@@ -137,3 +144,4 @@ export default function AdminSettingsPage() {
     </div>
   )
 }
+

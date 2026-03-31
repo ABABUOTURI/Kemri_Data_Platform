@@ -14,6 +14,7 @@ import {
   type CreateRolePayload,
 } from '@/components/roles/CreateRoleModal'
 import type { Permission } from '@/components/roles/RoleRowActions'
+import { emitAlert } from '@/lib/alerts'
 
 const initialRoles: RoleRecord[] = [
   {
@@ -55,6 +56,12 @@ export default function AdminRolesPage() {
       },
       ...prev,
     ])
+    emitAlert({
+      type: 'success',
+      variant: 'expanded',
+      title: 'Role created',
+      message: `${payload.role} role has been added.`,
+    })
   }
 
   const handleTogglePermission = (roleId: number, permission: Permission) => {
@@ -70,6 +77,11 @@ export default function AdminRolesPage() {
           : role
       )
     )
+    emitAlert({
+      type: 'info',
+      title: 'Permission updated',
+      message: `Permission "${permission}" was updated.`,
+    })
   }
 
   const total = roles.length

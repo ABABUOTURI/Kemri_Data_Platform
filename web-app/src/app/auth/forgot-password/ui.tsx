@@ -80,7 +80,7 @@ export function ForgotPasswordForm() {
           name="email"
           type="email"
           autoComplete="email"
-          placeholder="name@kemri.go.ke"
+          placeholder="xyz@gmail.com"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           disabled={loading}
@@ -115,4 +115,3 @@ export function ForgotPasswordForm() {
     </form>
   )
 }
-

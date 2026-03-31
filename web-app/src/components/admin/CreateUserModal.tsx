@@ -154,7 +154,7 @@ export function CreateUserModal({
             className={inputClasses}
             value={formState.email}
             onChange={(event) => updateField('email', event.target.value)}
-            placeholder="jane@kemri.go.ke"
+            placeholder="jane@gmail.com"
             required
           />
         </label>
@@ -212,3 +212,4 @@ export function CreateUserModal({
     </Modal>
   )
 }
+

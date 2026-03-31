@@ -29,22 +29,22 @@ export default function ForgotPasswordPage() {
               </div>
               <div className="leading-tight">
                 <div className="text-sm font-semibold tracking-wide">KEMRI DATA PLATFORM</div>
-                <div className="text-xs text-white/80">Secure access for authorized users</div>
+                <div className="text-xs text-white">Secure access for authorized users</div>
               </div>
             </div>
 
             <div className="flex flex-1 items-center">
               <div className="max-w-md space-y-3">
                 <div className="text-3xl font-semibold tracking-tight">Reset access securely</div>
-                <p className="text-sm text-white/85">
+                <p className="text-sm text-white">
                   Enter your work email to receive password reset instructions. If you need help,
                   contact your Admin.
                 </p>
               </div>
             </div>
 
-            <div className="text-xs text-white/85">
-              © {new Date().getFullYear()} KEMRI. All rights reserved.
+            <div className="text-xs text-white">
+              (c) {new Date().getFullYear()} KEMRI. All rights reserved.
             </div>
           </div>
         </section>
@@ -70,7 +70,7 @@ export default function ForgotPasswordPage() {
             <div className="mx-auto flex max-w-md justify-center">
               <AuthCard
                 title="Reset your password"
-                subtitle="Enter your work email and we’ll send reset instructions."
+                subtitle="Enter your work email and we'll send reset instructions."
                 footer={
                   <div className="text-center text-sm">
                     <Link

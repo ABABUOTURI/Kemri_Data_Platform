@@ -9,6 +9,7 @@ import { UserTable, type UserRecord } from '@/components/admin/UserTable'
 import { Button } from '@/components/ui/button'
 import { Modal } from '@/components/ui/modal'
 import { supabaseClient } from '@/lib/supabase/client'
+import { emitAlert } from '@/lib/alerts'
 import {
   ArrowUpDown,
   Filter,
@@ -22,7 +23,7 @@ const initialUsers: UserRecord[] = [
     id: 'u-001',
     workId: 'WRK-MAL-001',
     name: 'Grace Wanjiku',
-    email: 'grace.wanjiku@kemri.go.ke',
+    email: 'grace.wanjiku@gmail.com',
     phone: '+254 712 345 678',
     dateAdded: 'Mar 12, 2026',
     role: 'Supervisor',
@@ -33,7 +34,7 @@ const initialUsers: UserRecord[] = [
     id: 'u-002',
     workId: 'WRK-HIV-002',
     name: 'Peter Mwangi',
-    email: 'peter.mwangi@kemri.go.ke',
+    email: 'peter.mwangi@gmail.com',
     phone: '+254 711 234 190',
     dateAdded: 'Mar 08, 2026',
     role: 'Analyst',
@@ -44,7 +45,7 @@ const initialUsers: UserRecord[] = [
     id: 'u-003',
     workId: 'WRK-TB-001',
     name: 'Angela Otieno',
-    email: 'angela.otieno@kemri.go.ke',
+    email: 'angela.otieno@gmail.com',
     phone: '+254 722 556 902',
     dateAdded: 'Feb 27, 2026',
     role: 'Field Staff',
@@ -55,7 +56,7 @@ const initialUsers: UserRecord[] = [
     id: 'u-004',
     workId: 'WRK-IT-001',
     name: 'James Njoroge',
-    email: 'james.njoroge@kemri.go.ke',
+    email: 'james.njoroge@gmail.com',
     phone: '+254 701 112 440',
     dateAdded: 'Feb 18, 2026',
     role: 'Admin',
@@ -66,7 +67,7 @@ const initialUsers: UserRecord[] = [
     id: 'u-005',
     workId: 'WRK-INF-001',
     name: 'Diana Atieno',
-    email: 'diana.atieno@kemri.go.ke',
+    email: 'diana.atieno@gmail.com',
     phone: '+254 733 221 908',
     dateAdded: 'Feb 10, 2026',
     role: 'Analyst',
@@ -176,6 +177,12 @@ export default function AdminUsersPage() {
     }
 
     setUsers((prev) => [newUser, ...prev])
+    emitAlert({
+      type: 'success',
+      variant: 'expanded',
+      title: 'User created',
+      message: `${payload.name} has been added successfully.`,
+    })
 
     try {
       if (supabaseClient) {
@@ -193,6 +200,12 @@ export default function AdminUsersPage() {
       // TODO: wire up toast + retry once Supabase schema is confirmed.
       // eslint-disable-next-line no-console
       console.warn('Supabase insert failed for user creation.', error)
+      emitAlert({
+        type: 'warning',
+        variant: 'expanded',
+        title: 'Sync pending',
+        message: 'User was created locally. Server sync will be retried later.',
+      })
     }
   }
 
@@ -213,12 +226,23 @@ export default function AdminUsersPage() {
           : user
       )
     )
+    emitAlert({
+      type: 'success',
+      variant: 'expanded',
+      title: 'User updated',
+      message: `${payload.name} details were updated.`,
+    })
   }
 
   const handleStatusChange = (user: UserRecord, status: 'Active' | 'Inactive') => {
     setUsers((prev) =>
       prev.map((item) => (item.id === user.id ? { ...item, status } : item))
     )
+    emitAlert({
+      type: status === 'Active' ? 'success' : 'warning',
+      title: `User ${status === 'Active' ? 'activated' : 'deactivated'}`,
+      message: `${user.name} is now ${status.toLowerCase()}.`,
+    })
   }
 
   const handleResetPassword = (user: UserRecord) => {
@@ -425,6 +449,12 @@ export default function AdminUsersPage() {
             <Button
               onClick={() => {
                 setResetUser(null)
+                emitAlert({
+                  type: 'info',
+                  variant: 'expanded',
+                  title: 'Reset link sent',
+                  message: `Password reset instructions sent to ${resetUser?.email ?? 'user'}.`,
+                })
               }}
             >
               Send Reset Link
@@ -439,3 +469,4 @@ export default function AdminUsersPage() {
     </div>
   )
 }
+

@@ -7,9 +7,11 @@ import { DEMO_USERS, findDemoUserByWorkId } from '@/lib/auth/demo'
 import { roleHomePath } from '@/lib/auth/roles'
 import { writeSession } from '@/lib/auth/session'
 import { supabaseClient } from '@/lib/supabase/client'
+import { emitAlert } from '@/lib/alerts'
 
-type LoginResult =
-  | { ok: true; role: 'admin' | 'supervisor' | 'data-analyst'; workId: string; displayName?: string }
+// eslint-disable-next-line @typescript-eslint/consistent-type-definitions
+export type LoginResult =
+  | { ok: true; role: 'admin' | 'supervisor' | 'data-analyst' | 'field_staff'; workId: string; displayName?: string }
   | { ok: false; message: string }
 
 function Spinner({ className }: { className?: string }) {
@@ -48,7 +50,7 @@ async function supabaseLogin(workId: string, password: string): Promise<LoginRes
   if (!supabaseClient) return { ok: false, message: 'Authentication is not configured.' }
 
   const demo = findDemoUserByWorkId(workId)
-  const email = demo ? `${demo.workId.toLowerCase()}@kemri.demo` : `${workId.trim()}@kemri.demo`
+  const email = demo ? `${demo.workId.toLowerCase()}@gmail.com` : `${workId.trim()}@gmail.com`
 
   const { data, error } = await supabaseClient.auth.signInWithPassword({
     email,
@@ -58,7 +60,12 @@ async function supabaseLogin(workId: string, password: string): Promise<LoginRes
   if (error || !data.user) return { ok: false, message: 'Invalid Work ID or password.' }
 
   const role =
-    (data.user.user_metadata?.role as 'admin' | 'supervisor' | 'data-analyst' | undefined) ??
+    (data.user.user_metadata?.role as
+      | 'admin'
+      | 'supervisor'
+      | 'data-analyst'
+      | 'field_staff'
+      | undefined) ??
     demo?.role ??
     'data-analyst'
 
@@ -100,6 +107,11 @@ export function LoginForm() {
       const result = isDemoMode ? await demoLogin(w, p) : await supabaseLogin(w, p)
       if (!result.ok) {
         setError(result.message)
+        emitAlert({
+          type: 'error',
+          title: 'Login failed',
+          message: result.message,
+        })
         return
       }
 
@@ -107,6 +119,12 @@ export function LoginForm() {
         { workId: result.workId, role: result.role, displayName: result.displayName },
         rememberMe
       )
+
+      emitAlert({
+        type: 'success',
+        title: 'Login successful',
+        message: `Welcome back, ${result.displayName ?? result.workId}.`,
+      })
 
       router.replace(roleHomePath(result.role))
       router.refresh()
@@ -226,4 +244,3 @@ export function LoginForm() {
     </div>
   )
 }
-

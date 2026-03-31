@@ -3,54 +3,6 @@ import Image from 'next/image'
 import { AuthCard } from '@/components/auth/AuthCard'
 import { LoginForm } from '@/components/auth/LoginForm'
 
-function BrandIllustration() {
-  return (
-    <svg viewBox="0 0 640 480" aria-hidden="true" className="h-[260px] w-[340px] drop-shadow-sm">
-      <defs>
-        <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.95" />
-          <stop offset="100%" stopColor="#ffffff" stopOpacity="0.75" />
-        </linearGradient>
-        <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#06131A" stopOpacity="0.95" />
-          <stop offset="100%" stopColor="#06131A" stopOpacity="0.65" />
-        </linearGradient>
-      </defs>
-
-      <rect x="60" y="70" width="520" height="340" rx="26" fill="url(#bg)" />
-      <rect x="92" y="110" width="250" height="22" rx="11" fill="#e5e7eb" />
-      <rect x="92" y="145" width="320" height="16" rx="8" fill="#e5e7eb" />
-      <rect x="92" y="170" width="290" height="16" rx="8" fill="#e5e7eb" />
-
-      <circle cx="470" cy="182" r="64" fill="#06abdd" opacity="0.22" />
-      <circle cx="496" cy="214" r="48" fill="#ee9a91" opacity="0.22" />
-
-      <path
-        d="M415 308c38-10 80-10 118 0"
-        stroke="#06abdd"
-        strokeWidth="10"
-        strokeLinecap="round"
-        opacity="0.7"
-      />
-      <path
-        d="M428 274c26-10 52-10 78 0"
-        stroke="#611d16"
-        strokeWidth="10"
-        strokeLinecap="round"
-        opacity="0.55"
-      />
-
-      <g transform="translate(142 235)">
-        <rect x="0" y="0" width="210" height="140" rx="18" fill="url(#accent)" opacity="0.92" />
-        <rect x="18" y="20" width="130" height="16" rx="8" fill="#ffffff" opacity="0.55" />
-        <rect x="18" y="46" width="164" height="12" rx="6" fill="#ffffff" opacity="0.35" />
-        <rect x="18" y="66" width="150" height="12" rx="6" fill="#ffffff" opacity="0.35" />
-        <rect x="18" y="98" width="78" height="26" rx="13" fill="#06abdd" opacity="0.9" />
-      </g>
-    </svg>
-  )
-}
-
 export default function LoginPage() {
   return (
     <main className="min-h-screen bg-background">
@@ -77,21 +29,35 @@ export default function LoginPage() {
               </div>
               <div className="leading-tight">
                 <div className="text-sm font-semibold tracking-wide">KEMRI DATA PLATFORM</div>
-                <div className="text-xs text-white/80">Research data collection and analytics</div>
+                <div className="text-xs text-white">Research data collection and analytics</div>
               </div>
+            </div>
+
+            <div className="mt-6 max-w-sm space-y-2">
+              <div className="text-2xl font-semibold tracking-tight">Secure sign-in</div>
+              <p className="text-sm text-white">
+                Access your authorized workspace to manage surveys, field operations, and insights
+                across KEMRI programs.
+              </p>
             </div>
 
             <div className="flex flex-1 items-center justify-center">
               <div className="relative">
-                {/* <BrandIllustration /> */}
+                <Image
+                  src="/loginimg1.jpg"
+                  alt="KEMRI platform preview"
+                  width={360}
+                  height={260}
+                  className="h-[260px] w-[360px] rounded-2xl object-cover shadow-lg"
+                />
                 <div className="absolute -right-6 -top-6 h-16 w-16 rounded-2xl bg-white/25 blur-sm" />
                 <div className="absolute -bottom-6 -left-6 h-20 w-20 rounded-full bg-white/20 blur-sm" />
               </div>
             </div>
 
-            <div className="text-xs text-white/85">
+            <div className="text-xs text-white">
               Trusted by field teams. Built for secure access.
-              <div className="mt-1">© {new Date().getFullYear()} KEMRI. All rights reserved.</div>
+              <div className="mt-1">(c) {new Date().getFullYear()} KEMRI. All rights reserved.</div>
             </div>
           </div>
         </section>
