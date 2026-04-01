@@ -8,7 +8,6 @@ export default function DataAnalystLayout({ children }: { children: ReactNode })
       <DataAnalystSidebar />
       <div className="flex min-w-0 flex-1 flex-col pl-64">
         <DataAnalystTopbar
-          name="Analyst Jane"
           notifications={3}
           notificationsList={[
             { title: 'New dataset uploaded.', time: '5 mins ago' },

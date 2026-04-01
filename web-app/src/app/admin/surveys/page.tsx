@@ -136,7 +136,6 @@ export default function AdminSurveysPage() {
       )}
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-slate-50">
         <Topbar
-          userName="John Doe"
           notifications={2}
           notificationsList={[
             { title: 'Survey completion rate updated.', time: '1 hour ago' },

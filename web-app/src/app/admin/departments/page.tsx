@@ -227,7 +227,6 @@ export default function AdminDepartmentsPage() {
       )}
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-slate-50">
         <Topbar
-          userName="John Doe"
           notifications={2}
           notificationsList={[
             { title: 'Department summary updated.', time: '30 mins ago' },

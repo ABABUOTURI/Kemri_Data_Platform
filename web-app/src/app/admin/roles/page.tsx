@@ -101,7 +101,6 @@ export default function AdminRolesPage() {
       )}
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-slate-50">
         <Topbar
-          userName="John Doe"
           notifications={2}
           notificationsList={[
             { title: 'Permissions updated.', time: '1 hour ago' },

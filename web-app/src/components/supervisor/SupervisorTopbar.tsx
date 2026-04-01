@@ -3,9 +3,10 @@
 import * as React from 'react'
 import Link from 'next/link'
 import { Bell, Menu } from 'lucide-react'
+import { useAuth } from '@/hooks/useAuth'
+import { readSession } from '@/lib/auth/session'
 
 type SupervisorTopbarProps = {
-  userName: string
   department: string
   notifications: number
   notificationsList?: { title: string; time: string }[]
@@ -13,12 +14,15 @@ type SupervisorTopbarProps = {
 }
 
 export function SupervisorTopbar({
-  userName,
   department,
   notifications,
   notificationsList = [],
   onMenuClick,
 }: SupervisorTopbarProps) {
+  const { user } = useAuth()
+  const session = readSession()
+  const displayName = user?.name || session?.displayName || 'User'
+  const workId = session?.workId || user?.id
   const [open, setOpen] = React.useState(false)
   const panelRef = React.useRef<HTMLDivElement | null>(null)
 
@@ -38,7 +42,7 @@ export function SupervisorTopbar({
     minute: '2-digit',
   })
 
-  const initials = userName
+  const initials = displayName
     .split(' ')
     .filter(Boolean)
     .slice(0, 2)
@@ -69,9 +73,10 @@ export function SupervisorTopbar({
         </button>
         <div>
           <p className="text-sm font-semibold text-slate-700 sm:text-base lg:text-lg lg:font-bold">
-            {greeting()}, {userName.split(' ')[0]}
+            {greeting()}, {displayName.split(' ')[0]}
           </p>
           <p className="text-xs text-slate-500 sm:text-sm">{timestamp}</p>
+          {workId ? <p className="text-xs text-slate-500 sm:text-sm">Work ID: {workId}</p> : null}
           <p className="text-xs font-medium text-slate-500 sm:text-sm">
             Department: <span className="font-semibold text-slate-700">{department}</span>
           </p>

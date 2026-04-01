@@ -98,10 +98,10 @@ export default function AdminUsersPage() {
   ])
 
   useEffect(() => {
-    if (typeof window === 'undefined') return null
+    if (typeof window === 'undefined') return
     try {
       const stored = localStorage.getItem('kemri-departments')
-      if (!stored) return null
+      if (!stored) return
       const parsed = JSON.parse(stored) as { name: string }[]
       const names = parsed.map((d) => d.name)
       if (names.length) {
@@ -281,7 +281,6 @@ export default function AdminUsersPage() {
       )}
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-slate-50">
         <Topbar
-          userName="John Doe"
           notifications={3}
           notificationsList={[
             { title: '2 users pending activation.', time: '20 mins ago' },

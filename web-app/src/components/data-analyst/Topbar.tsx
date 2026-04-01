@@ -6,9 +6,10 @@ import { useRouter } from 'next/navigation'
 import { Bell } from 'lucide-react'
 import { clearSession } from '@/lib/auth/session'
 import { supabaseClient } from '@/lib/supabase/client'
+import { useAuth } from '@/hooks/useAuth'
+import { readSession } from '@/lib/auth/session'
 
 type DataAnalystTopbarProps = {
-  name: string
   notifications: number
   notificationsList?: { title: string; time: string }[]
 }
@@ -21,13 +22,16 @@ const getGreeting = (date: Date) => {
 }
 
 export function DataAnalystTopbar({
-  name,
   notifications,
   notificationsList = [],
 }: DataAnalystTopbarProps) {
   const router = useRouter()
+  const { user } = useAuth()
+  const session = readSession()
+  const displayName = user?.name || session?.displayName || 'User'
+  const workId = session?.workId || user?.id
   const greeting = getGreeting(new Date())
-  const initials = name
+  const initials = displayName
     .split(' ')
     .filter(Boolean)
     .slice(0, 2)
@@ -75,7 +79,8 @@ export function DataAnalystTopbar({
     <div className="sticky top-0 z-20 flex items-center justify-between border-b border-slate-200 bg-white/80 px-6 py-4 backdrop-blur">
       <div>
         <p className="text-sm text-slate-500">{greeting},</p>
-        <p className="text-lg font-semibold text-slate-900">{name}</p>
+        <p className="text-lg font-semibold text-slate-900">{displayName}</p>
+        {workId ? <p className="text-xs text-slate-500">Work ID: {workId}</p> : null}
       </div>
       <div className="flex items-center gap-3">
         <div ref={panelRef} className="relative">

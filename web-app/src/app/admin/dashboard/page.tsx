@@ -25,7 +25,6 @@ export default function AdminDashboardPage() {
       )}
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-slate-50">
         <Topbar
-          userName="John Doe"
           notifications={3}
           notificationsList={[
             { title: 'Weekly reports are ready for review.', time: '10 mins ago' },

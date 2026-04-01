@@ -178,7 +178,6 @@ export default function SupervisorResponsesPage() {
       )}
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-slate-50">
         <SupervisorTopbar
-          userName="John Doe"
           department={currentUserDepartment || 'Department'}
           notifications={1}
           notificationsList={[{ title: 'New response received.', time: 'Just now' }]}

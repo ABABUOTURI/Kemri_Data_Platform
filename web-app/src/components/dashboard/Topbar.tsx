@@ -4,11 +4,12 @@ import * as React from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Bell, Menu } from 'lucide-react'
-import { clearSession } from '@/lib/auth/session'
+import { clearSession, readSession } from '@/lib/auth/session'
 import { supabaseClient } from '@/lib/supabase/client'
+import { useAuth } from '@/hooks/useAuth'
 
 type TopbarProps = {
-  userName: string
+  userName?: string
   notifications: number
   notificationsList?: { title: string; time: string }[]
   onMenuClick: () => void
@@ -31,8 +32,13 @@ const getInitials = (name: string) =>
 
 export function Topbar({ userName, notifications, notificationsList = [], onMenuClick }: TopbarProps) {
   const router = useRouter()
+  const { user } = useAuth()
   const greeting = getGreeting()
-  const initials = getInitials(userName)
+  const sessionName = readSession()?.displayName
+  const sessionWorkId = readSession()?.workId
+  const displayName = userName || user?.name || sessionName || 'User'
+  const workId = sessionWorkId || user?.id
+  const initials = getInitials(displayName)
   const [open, setOpen] = React.useState(false)
   const panelRef = React.useRef<HTMLDivElement | null>(null)
   const [profileOpen, setProfileOpen] = React.useState(false)
@@ -84,8 +90,11 @@ export function Topbar({ userName, notifications, notificationsList = [], onMenu
         </button>
         <div>
           <p className="text-sm font-semibold text-slate-600 sm:text-base lg:text-lg lg:font-bold">
-            {greeting}, {userName}
+            {greeting}, {displayName}
           </p>
+          {workId ? (
+            <p className="text-xs text-slate-500 sm:text-sm">Work ID: {workId}</p>
+          ) : null}
         </div>
       </div>
       <div className="flex items-center gap-3 sm:gap-4">

@@ -162,7 +162,6 @@ export default function SupervisorSurveyCreatePage() {
       )}
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-slate-50">
         <SupervisorTopbar
-          userName="John Doe"
           department="Epidemiology"
           notifications={1}
           notificationsList={[{ title: 'Survey builder ready.', time: 'Just now' }]}

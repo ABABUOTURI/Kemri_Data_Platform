@@ -248,7 +248,6 @@ export default function SurveyAssignmentsPage() {
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-slate-50">
         <SupervisorTopbar
-          userName="John Doe"
           department="Influenza"
           notifications={1}
           notificationsList={[{ title: 'New survey ready for assignment.', time: 'Just now' }]}

@@ -2,8 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useMemo, useState } from 'react'
-import { DEMO_USERS, findDemoUserByWorkId } from '@/lib/auth/demo'
+import { useState } from 'react'
 import { roleHomePath } from '@/lib/auth/roles'
 import { writeSession } from '@/lib/auth/session'
 import { supabaseClient } from '@/lib/supabase/client'
@@ -37,13 +36,6 @@ function Spinner({ className }: { className?: string }) {
       />
     </svg>
   )
-}
-
-async function demoLogin(workId: string, password: string): Promise<LoginResult> {
-  const user = findDemoUserByWorkId(workId)
-  if (!user) return { ok: false, message: 'Invalid Work ID or password.' }
-  if (password !== user.password) return { ok: false, message: 'Invalid Work ID or password.' }
-  return { ok: true, role: user.role, workId: user.workId, displayName: user.displayName }
 }
 
 async function supabaseLogin(workId: string, password: string): Promise<LoginResult> {
@@ -85,23 +77,22 @@ async function supabaseLogin(workId: string, password: string): Promise<LoginRes
     return { ok: false, message: 'Invalid Work ID or password.' }
   }
 
+  const { data: authedProfile } = await supabaseClient
+    .from('users')
+    .select('full_name, department_id, email, work_id, roles(name)')
+    .eq('id', data.user.id)
+    .maybeSingle()
+
+  const profileToUse = authedProfile
   const role =
+    (profileToUse?.roles as { name?: string } | null)?.name ??
     (data.user.user_metadata?.role as
       | 'admin'
       | 'supervisor'
       | 'data-analyst'
       | 'field_staff'
       | undefined) ??
-    demo?.role ??
     'data-analyst'
-
-  const { data: authedProfile } = await supabaseClient
-    .from('users')
-    .select('full_name, department_id, email, work_id')
-    .eq('id', data.user.id)
-    .maybeSingle()
-
-  const profileToUse = authedProfile
 
   let departmentName: string | undefined
   if (profileToUse?.department_id) {
@@ -139,8 +130,6 @@ export function LoginForm() {
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
 
-  const isDemoMode = useMemo(() => true, [])
-
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setError(null)
@@ -155,7 +144,7 @@ export function LoginForm() {
 
     setLoading(true)
     try {
-      const result = isDemoMode ? await demoLogin(w, p) : await supabaseLogin(w, p)
+      const result = await supabaseLogin(w, p)
       if (!result.ok) {
         setError(result.message)
         emitAlert({
@@ -268,37 +257,9 @@ export function LoginForm() {
         </button>
       </form>
 
-      <div className="rounded-lg border border-border bg-slate-50 p-3 text-xs">
-        <p className="font-semibold text-foreground">Demo credentials (remove later)</p>
-        <div className="mt-2 space-y-2 text-muted-foreground">
-          {DEMO_USERS.map((u) => (
-            <div key={u.workId} className="flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <div className="text-foreground">{u.role.toUpperCase()}</div>
-                <div className="truncate">
-                  Work ID: <span className="font-medium text-foreground">{u.workId}</span>
-                </div>
-              </div>
-              <div className="shrink-0 text-right">
-                <div>
-                  Password: <span className="font-medium text-foreground">{u.password}</span>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
       <p className="text-center text-xs text-muted-foreground">
         Only authorized users can access this system.
       </p>
     </div>
   )
 }
-  if (supabaseClient) {
-    await supabaseClient.rpc('record_login_attempt', {
-      p_work_id: normalizedWorkId,
-      p_success: true,
-      p_reason: 'login_success',
-    })
-  }

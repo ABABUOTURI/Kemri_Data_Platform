@@ -133,7 +133,6 @@ export default function AdminActivityLogsPage() {
       )}
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-slate-50">
         <Topbar
-          userName="John Doe"
           notifications={2}
           notificationsList={[
             { title: "Audit logs updated.", time: "20 mins ago" },
