@@ -22,53 +22,10 @@ import {
 import { Filter, Plus, Search } from 'lucide-react'
 import { emitAlert } from '@/lib/alerts'
 
-const initialDepartments: DepartmentRecord[] = [
-  {
-    id: 'd-001',
-    name: 'Influenza',
-    supervisor: 'Grace Wanjiku',
-    staffCount: 25,
-    status: 'Active',
-    details: 'Surveillance & reporting',
-  },
-  {
-    id: 'd-002',
-    name: 'Malaria',
-    supervisor: 'Peter Mwangi',
-    staffCount: 42,
-    status: 'Active',
-    details: 'Community interventions',
-  },
-  {
-    id: 'd-003',
-    name: 'Tuberculosis',
-    supervisor: 'Angela Otieno',
-    staffCount: 18,
-    status: 'Inactive',
-    details: 'TB awareness programs',
-  },
-  {
-    id: 'd-004',
-    name: 'HIV',
-    supervisor: 'Diana Atieno',
-    staffCount: 31,
-    status: 'Active',
-    details: 'Clinical studies',
-  },
-  {
-    id: 'd-005',
-    name: 'IT',
-    supervisor: 'James Njoroge',
-    staffCount: 12,
-    status: 'Active',
-    details: 'Platform operations',
-  },
-]
-
 export default function AdminDepartmentsPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [createOpen, setCreateOpen] = useState(false)
-  const [departments, setDepartments] = useState<DepartmentRecord[]>(initialDepartments)
+  const [departments, setDepartments] = useState<DepartmentRecord[]>([])
   const [searchValue, setSearchValue] = useState('')
   const [filterOpen, setFilterOpen] = useState(false)
   const [filterOption, setFilterOption] = useState<'all' | 'active' | 'inactive'>('all')
@@ -78,10 +35,45 @@ export default function AdminDepartmentsPage() {
     department: DepartmentRecord
   } | null>(null)
   const [departmentSyncReady, setDepartmentSyncReady] = useState(false)
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     if (typeof window === 'undefined') return
     setDepartmentSyncReady(true)
+  }, [])
+
+  useEffect(() => {
+    let isMounted = true
+    async function fetchDepartments() {
+      if (!supabaseClient) {
+        setLoading(false)
+        return
+      }
+      try {
+        const { data } = await supabaseClient
+          .from('departments')
+          .select('id, name, description, created_at')
+          .order('created_at', { ascending: false })
+
+        if (!isMounted) return
+        const mapped =
+          data?.map((dept) => ({
+            id: dept.id,
+            name: dept.name,
+            supervisor: 'Pending',
+            staffCount: 0,
+            status: 'Active' as const,
+            details: dept.description ?? 'No description',
+          })) ?? []
+        setDepartments(mapped)
+      } finally {
+        if (isMounted) setLoading(false)
+      }
+    }
+    fetchDepartments()
+    return () => {
+      isMounted = false
+    }
   }, [])
 
   const supervisors = useMemo(
@@ -327,13 +319,23 @@ export default function AdminDepartmentsPage() {
               </div>
             )}
 
-            <DepartmentTable
-              data={filteredDepartments}
-              onAssignSupervisor={handleAssignSupervisor}
-              onEditDetails={handleEditDetails}
-              onActivate={(department) => handleStatusChange(department, 'Active')}
-              onDeactivate={(department) => handleStatusChange(department, 'Inactive')}
-            />
+            {loading ? (
+              <div className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-500">
+                Loading departments...
+              </div>
+            ) : filteredDepartments.length === 0 ? (
+              <div className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-500">
+                No departments yet. Create your first department to get started.
+              </div>
+            ) : (
+              <DepartmentTable
+                data={filteredDepartments}
+                onAssignSupervisor={handleAssignSupervisor}
+                onEditDetails={handleEditDetails}
+                onActivate={(department) => handleStatusChange(department, 'Active')}
+                onDeactivate={(department) => handleStatusChange(department, 'Inactive')}
+              />
+            )}
           </div>
         </div>
       </div>
