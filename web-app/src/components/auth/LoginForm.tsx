@@ -49,15 +49,41 @@ async function demoLogin(workId: string, password: string): Promise<LoginResult>
 async function supabaseLogin(workId: string, password: string): Promise<LoginResult> {
   if (!supabaseClient) return { ok: false, message: 'Authentication is not configured.' }
 
-  const demo = findDemoUserByWorkId(workId)
-  const email = demo ? `${demo.workId.toLowerCase()}@gmail.com` : `${workId.trim()}@gmail.com`
+  const normalizedWorkId = workId.trim().toUpperCase()
+  const { data: email, error: userLookupError } = await supabaseClient.rpc(
+    'lookup_user_email_by_work_id',
+    { p_work_id: normalizedWorkId }
+  )
+
+  if (userLookupError || !email) {
+    if (userLookupError?.message?.includes('RATE_LIMIT_EXCEEDED')) {
+      return { ok: false, message: 'Too many attempts. Please wait and try again.' }
+    }
+    if (supabaseClient) {
+      await supabaseClient.rpc('record_login_attempt', {
+        p_work_id: normalizedWorkId,
+        p_success: false,
+        p_reason: 'work_id_not_found',
+      })
+    }
+    return { ok: false, message: 'Work ID not found. Please contact your Admin.' }
+  }
 
   const { data, error } = await supabaseClient.auth.signInWithPassword({
     email,
     password,
   })
 
-  if (error || !data.user) return { ok: false, message: 'Invalid Work ID or password.' }
+  if (error || !data.user) {
+    if (supabaseClient) {
+      await supabaseClient.rpc('record_login_attempt', {
+        p_work_id: normalizedWorkId,
+        p_success: false,
+        p_reason: 'invalid_credentials',
+      })
+    }
+    return { ok: false, message: 'Invalid Work ID or password.' }
+  }
 
   const role =
     (data.user.user_metadata?.role as
@@ -69,11 +95,36 @@ async function supabaseLogin(workId: string, password: string): Promise<LoginRes
     demo?.role ??
     'data-analyst'
 
+  const { data: authedProfile } = await supabaseClient
+    .from('users')
+    .select('full_name, department_id, email, work_id')
+    .eq('id', data.user.id)
+    .maybeSingle()
+
+  const profileToUse = authedProfile
+
+  let departmentName: string | undefined
+  if (profileToUse?.department_id) {
+    const { data: dept } = await supabaseClient
+      .from('departments')
+      .select('name')
+      .eq('id', profileToUse.department_id)
+      .maybeSingle()
+    departmentName = dept?.name
+  }
+
+  if (typeof window !== 'undefined' && departmentName) {
+    localStorage.setItem('kemri-current-department', departmentName)
+  }
+
   return {
     ok: true,
     role,
-    workId: workId.trim().toUpperCase(),
-    displayName: (data.user.user_metadata?.displayName as string | undefined) ?? undefined,
+    workId: normalizedWorkId,
+    displayName:
+      profileToUse?.full_name ??
+      (data.user.user_metadata?.displayName as string | undefined) ??
+      undefined,
   }
 }
 
@@ -244,3 +295,10 @@ export function LoginForm() {
     </div>
   )
 }
+  if (supabaseClient) {
+    await supabaseClient.rpc('record_login_attempt', {
+      p_work_id: normalizedWorkId,
+      p_success: true,
+      p_reason: 'login_success',
+    })
+  }

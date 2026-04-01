@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Sidebar } from '@/components/dashboard/Sidebar'
 import { Topbar } from '@/components/dashboard/Topbar'
 import { CreateUserModal, type CreateUserPayload } from '@/components/admin/CreateUserModal'
@@ -21,7 +21,7 @@ import {
 const initialUsers: UserRecord[] = [
   {
     id: 'u-001',
-    workId: 'WRK-MAL-001',
+    workId: 'MAL-000001',
     name: 'Grace Wanjiku',
     email: 'grace.wanjiku@gmail.com',
     phone: '+254 712 345 678',
@@ -32,7 +32,7 @@ const initialUsers: UserRecord[] = [
   },
   {
     id: 'u-002',
-    workId: 'WRK-HIV-002',
+    workId: 'HIV-000002',
     name: 'Peter Mwangi',
     email: 'peter.mwangi@gmail.com',
     phone: '+254 711 234 190',
@@ -43,7 +43,7 @@ const initialUsers: UserRecord[] = [
   },
   {
     id: 'u-003',
-    workId: 'WRK-TB-001',
+    workId: 'TB-000001',
     name: 'Angela Otieno',
     email: 'angela.otieno@gmail.com',
     phone: '+254 722 556 902',
@@ -54,7 +54,7 @@ const initialUsers: UserRecord[] = [
   },
   {
     id: 'u-004',
-    workId: 'WRK-IT-001',
+    workId: 'IT-000001',
     name: 'James Njoroge',
     email: 'james.njoroge@gmail.com',
     phone: '+254 701 112 440',
@@ -65,7 +65,7 @@ const initialUsers: UserRecord[] = [
   },
   {
     id: 'u-005',
-    workId: 'WRK-INF-001',
+    workId: 'FLU-000001',
     name: 'Diana Atieno',
     email: 'diana.atieno@gmail.com',
     phone: '+254 733 221 908',
@@ -88,15 +88,34 @@ export default function AdminUsersPage() {
   const [selectedDepartment, setSelectedDepartment] = useState('All Departments')
   const [sortBy, setSortBy] = useState<'date' | 'alphabet' | 'recent'>('recent')
 
-  const departments = useMemo(
-    () => ['All Departments', 'Influenza', 'Malaria', 'HIV', 'TB', 'IT'],
-    []
-  )
+  const [departments, setDepartments] = useState<string[]>([
+    'All Departments',
+    'Influenza',
+    'Malaria',
+    'HIV',
+    'TB',
+    'IT',
+  ])
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return null
+    try {
+      const stored = localStorage.getItem('kemri-departments')
+      if (!stored) return null
+      const parsed = JSON.parse(stored) as { name: string }[]
+      const names = parsed.map((d) => d.name)
+      if (names.length) {
+        setDepartments(['All Departments', ...names])
+      }
+    } catch {
+      // ignore
+    }
+  }, [])
 
   const getDepartmentCode = (department: string) => {
     const map: Record<string, string> = {
       IT: 'IT',
-      Influenza: 'INF',
+      Influenza: 'FLU',
       Malaria: 'MAL',
       HIV: 'HIV',
       TB: 'TB',
@@ -106,7 +125,7 @@ export default function AdminUsersPage() {
 
   const getNextWorkId = (department: string) => {
     const code = getDepartmentCode(department)
-    const prefix = `WRK-${code}-`
+    const prefix = `${code}-`
     const matches = users
       .filter((user) => user.department === department)
       .map((user) => user.workId)
@@ -114,7 +133,7 @@ export default function AdminUsersPage() {
       .map((id) => Number(id.replace(prefix, '')))
       .filter((value) => Number.isFinite(value))
     const nextNumber = (matches.length ? Math.max(...matches) : 0) + 1
-    return `${prefix}${String(nextNumber).padStart(3, '0')}`
+    return `${prefix}${String(nextNumber).padStart(6, '0')}`
   }
 
   const filteredUsers = useMemo(() => {

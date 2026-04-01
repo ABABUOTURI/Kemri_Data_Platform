@@ -192,6 +192,21 @@ export default function SurveyAssignmentsPage() {
       if (exists) {
         return prev.map((item) => (item.id === assignment.id ? assignment : item))
       }
+
+      if (assignment.assignedToType === 'department') {
+        const staffMatches = Object.entries(staffDirectory).filter(
+          ([, staff]) => staff.department === assignment.department
+        )
+        const created = staffMatches.map(([workId, staff]) => ({
+          ...assignment,
+          id: crypto.randomUUID(),
+          assignedToType: 'staff' as const,
+          assignedTo: staff.name,
+          workId,
+        }))
+        return [...created, ...prev]
+      }
+
       return [assignment, ...prev]
     })
     setToast('Assignment saved successfully.')

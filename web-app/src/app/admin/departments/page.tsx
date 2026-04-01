@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Sidebar } from '@/components/dashboard/Sidebar'
 import { Topbar } from '@/components/dashboard/Topbar'
 import { Button } from '@/components/ui/button'
@@ -77,6 +77,12 @@ export default function AdminDepartmentsPage() {
     type: 'supervisor' | 'edit'
     department: DepartmentRecord
   } | null>(null)
+  const [departmentSyncReady, setDepartmentSyncReady] = useState(false)
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    setDepartmentSyncReady(true)
+  }, [])
 
   const supervisors = useMemo(
     () => ['Grace Wanjiku', 'Peter Mwangi', 'Angela Otieno', 'Diana Atieno', 'James Njoroge'],
@@ -111,7 +117,33 @@ export default function AdminDepartmentsPage() {
     [departments]
   )
 
+  useEffect(() => {
+    if (!departmentSyncReady || typeof window === 'undefined') return
+    const payload = departments.map((dept) => ({
+      name: dept.name,
+      code:
+        dept.name.toUpperCase() === 'IT'
+          ? 'IT'
+          : dept.name.toLowerCase() === 'influenza'
+            ? 'FLU'
+            : dept.name.toLowerCase() === 'tuberculosis'
+              ? 'TB'
+              : dept.name.slice(0, 3).toUpperCase(),
+    }))
+    try {
+      localStorage.setItem('kemri-departments', JSON.stringify(payload))
+    } catch {
+      // ignore
+    }
+  }, [departments, departmentSyncReady])
+
   const handleCreateDepartment = async (payload: CreateDepartmentPayload) => {
+    const getCode = (name: string) => {
+      if (name.toUpperCase() === 'IT') return 'IT'
+      if (name.toLowerCase() === 'influenza') return 'FLU'
+      if (name.toLowerCase() === 'tuberculosis') return 'TB'
+      return name.slice(0, 3).toUpperCase()
+    }
     const newDepartment: DepartmentRecord = {
       id: crypto.randomUUID(),
       name: payload.name,
@@ -134,6 +166,7 @@ export default function AdminDepartmentsPage() {
       if (supabaseClient) {
         await supabaseClient.from('departments').insert({
           name: payload.name,
+          code: getCode(payload.name),
           supervisor: payload.supervisor,
           status: payload.status,
           description: payload.description,
